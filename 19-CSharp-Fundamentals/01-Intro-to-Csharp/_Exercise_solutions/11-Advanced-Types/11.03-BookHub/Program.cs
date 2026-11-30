@@ -39,3 +39,15 @@ Console.WriteLine($"Remove Neuromancer again: {catalog.RemoveBook(neuromancer.Is
 catalog.TryGet(dune.Isbn, out var current);
 Console.WriteLine();
 Console.WriteLine($"Dune now costs {current?.Price:0.00}");
+
+
+// * 3 Teile pro Event (Publisher):
+// 1. Abo-Liste (`Services/`)           → `public event EventHandler<T>?`    (speichert die angemeldeten Methoden)
+// 2. Briefumschlag (`Events/`)         → `sealed class ...EventArgs : EventArgs` (verpackt die Event-Daten)
+// 3. Auslöse-Knopf + Aufruf (`Services/`) → `protected virtual void On...` + `On...(new ...EventArgs(...))`
+
+// * Wie Publisher und Subscriber zusammenpassen:
+// Publisher schickt ab:   BookAdded?.Invoke( this,            e );
+//                                              │              │
+//                                              ▼              ▼
+// Subscriber empfängt:    void OnBookAdded ( object? sender, BookAddedEventArgs e )

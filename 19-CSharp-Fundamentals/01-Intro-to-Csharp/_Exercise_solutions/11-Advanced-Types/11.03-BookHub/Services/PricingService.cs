@@ -12,6 +12,7 @@ public class PricingService
     }
 
     // add EventHandler for PriceChanged
+    public event EventHandler<PriceChangedEventArgs>? PriceChanged;
 
     public bool SetPrice(string isbn, decimal newPrice)
     {
@@ -26,9 +27,10 @@ public class PricingService
         _catalog.UpdateBook(updated);
 
         // trigger event for price changed
-
+        OnPriceChanged(new PriceChangedEventArgs(updated, old, newPrice, DateTimeOffset.UtcNow));
         return true;
     }
 
     // add method to trigger event
+    protected virtual void OnPriceChanged(PriceChangedEventArgs e) => PriceChanged?.Invoke(this, e);
 }
