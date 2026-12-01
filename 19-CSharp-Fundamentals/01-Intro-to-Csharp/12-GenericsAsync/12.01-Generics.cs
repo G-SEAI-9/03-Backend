@@ -1,8 +1,6 @@
 #!/usr/bin/env dotnet
 
 // # Generics
-using System.Reflection.Metadata;
-
 List<int> numbers = [1, 2, 3, 4];
 List<string> words = ["Hello", "salut", "ciao"];
 
