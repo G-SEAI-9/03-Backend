@@ -1,0 +1,59 @@
+{
+  "info": {
+    "_postman_id": "3c7b9f42-1a84-4e56-b2d1-9f4e6a2c8015",
+    "name": "DI Demo",
+    "description": "Postman Collection für die ASP.NET Minimal APIs Lecture (02.01-Dependency-Injection): Service Lifetimes (Singleton, Scoped, Transient), eingebaute Services (IConfiguration, ILogger<T>, IWebHostEnvironment) und Captive Dependency.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /lifetimes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lifetimes",
+          "host": ["{{baseUrl}}"],
+          "path": ["lifetimes"]
+        },
+        "description": "Kap. 5: Vergleicht Singleton, Scoped und Transient anhand zweier injizierter Instanzen pro Typ. Mehrfach senden (und nach Server-Neustart wiederholen), um die unterschiedlichen Lifetimes zu sehen."
+      },
+      "response": []
+    },
+    {
+      "name": "GET /greet/{name}",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/greet/ada",
+          "host": ["{{baseUrl}}"],
+          "path": ["greet", "ada"]
+        },
+        "description": "Kap. 7: Testet GreetingService mit eingebautem IConfiguration und ILogger<GreetingService>. Erst ohne 'Greeting' in appsettings.json ('Hello, ada!'), danach mit '\"Greeting\": \"Salut\"' ('Salut, ada!')."
+      },
+      "response": []
+    },
+    {
+      "name": "GET /environment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/environment",
+          "host": ["{{baseUrl}}"],
+          "path": ["environment"]
+        },
+        "description": "Kap. 7: Testet den eingebauten Service IWebHostEnvironment (liefert environmentName und applicationName als JSON)."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080",
+      "type": "string"
+    }
+  ]
+}
