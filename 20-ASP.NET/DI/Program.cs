@@ -21,6 +21,8 @@ builder.Services.AddTransient<TransientService>();
 
 // builder.Services.AddSingleton<GreetingCache>(); // singleton -> scoped: a captive dependency
 
+builder.Services.AddSingleton<IGreetingService, GreetingService>();
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
@@ -48,6 +50,15 @@ app.MapGet(
 #pragma warning restore RDG004 // Unable to resolve anonymous type
 
 // app.MapGet("/captive", (GreetingCache cache) => cache.ScopedId);
+
+app.MapGet("/greet/{name}", (string name, IGreetingService greetings) => greetings.Greet(name));
+
+#pragma warning disable RDG004 // Unable to resolve anonymous type
+app.MapGet(
+    "/environment",
+    (IWebHostEnvironment env) => new { env.EnvironmentName, env.ApplicationName }
+);
+#pragma warning restore RDG004 // Unable to resolve anonymous type
 
 app.Run();
 
