@@ -1,0 +1,77 @@
+{
+  "info": {
+    "_postman_id": "c4e8a219-7b3d-4f61-9a82-5d1e6c90b412",
+    "name": "Error Handling",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "posts",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"First\",\n  \"content\": \"lorem\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/posts",
+          "host": ["{{baseUrl}}"],
+          "path": ["posts"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "users/exists",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/exists/00000000-0000-0000-0000-000000000000",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "exists", "00000000-0000-0000-0000-000000000000"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "custom-exception",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/custom-exception",
+          "host": ["{{baseUrl}}"],
+          "path": ["custom-exception"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "server-error",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/server-error",
+          "host": ["{{baseUrl}}"],
+          "path": ["server-error"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080",
+      "type": "string"
+    }
+  ]
+}
