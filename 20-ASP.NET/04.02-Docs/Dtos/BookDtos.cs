@@ -5,6 +5,6 @@ namespace Documentation.Dtos;
 public record BookResponseDto(int Id, string Title, string Author);
 
 public record CreateBookDto(
-    [Required, StringLength(200, MinimumLength = 1)] string Title,
-    [Required, StringLength(100, MinimumLength = 1)] string Author
+    [property: Required, StringLength(200, MinimumLength = 1)] string Title,
+    [property: Required, StringLength(100, MinimumLength = 1)] string Author
 );
