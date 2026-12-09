@@ -6,7 +6,8 @@ namespace GenericsExercise.Services;
 // 1. "class" erlaubt "return null;" in GetById (ohne class könnte T ein Value Type wie int sein, der kein null kennt).
 // 2. "IIdentifiable" garantiert dem Compiler, dass jedes T eine Id-Property besitzt – sonst kompiliert item.Id in Add und Update nicht.
 // * Ein Constraint schränkt erlaubte Typen ein und gibt dem Compiler Garantien, was wir innerhalb der Klasse mit T tun dürfen.
-public class GenericRepository<T> where T : class, IIdentifiable
+public class GenericRepository<T>
+    where T : class, IIdentifiable
 {
     private readonly Dictionary<int, T> _items = [];
 

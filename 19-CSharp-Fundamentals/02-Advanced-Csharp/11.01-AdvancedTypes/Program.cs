@@ -75,10 +75,7 @@ var s1 = new Size(100, 200);
 var s2 = new Size(100, 200);
 
 // * width  in JS: Spread-Operator - const s3 = { ...s1, width: 150 }
-var s3 = s1 with
-{
-    Width = 150,
-}; // creates a new Size, s1 remains unchanged
+var s3 = s1 with { Width = 150 }; // creates a new Size, s1 remains unchanged
 Console.WriteLine(s1.Width); // 100
 Console.WriteLine(s3.Width); // 150
 

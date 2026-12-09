@@ -37,27 +37,22 @@ group
     .WithSummary("List all books");
 
 group
-    .MapGet(
-        "/{id:int}",
-        Results<Ok<BookResponseDto>, NotFound> (int id) =>
-            books.FirstOrDefault(b => b.Id == id) is { } book
-                ? TypedResults.Ok(book)
-                : TypedResults.NotFound()
+    .MapGet("/{id:int}", Results<Ok<BookResponseDto>, NotFound> (int id) =>
+        books.FirstOrDefault(b => b.Id == id) is { } book
+            ? TypedResults.Ok(book)
+            : TypedResults.NotFound()
     )
     .WithName("GetBookById")
     .WithSummary("Get one book by id")
     .WithDescription("Returns 404 when no book has this id.");
 
 group
-    .MapPost(
-        "/",
-        (CreateBookDto dto) =>
-        {
-            var book = new BookResponseDto(books.Count + 1, dto.Title, dto.Author);
-            books.Add(book);
-            return TypedResults.Created($"/books/{book.Id}", book);
-        }
-    )
+    .MapPost("/", (CreateBookDto dto) =>
+    {
+        var book = new BookResponseDto(books.Count + 1, dto.Title, dto.Author);
+        books.Add(book);
+        return TypedResults.Created($"/books/{book.Id}", book);
+    })
     .WithName("CreateBook")
     .WithSummary("Add a book")
     .ProducesValidationProblem();

@@ -25,14 +25,11 @@ app.Use(
 
 app.UseStaticFiles();
 
-app.MapGet(
-    "/config",
-    () =>
-    {
-        Console.WriteLine("in config");
-        return $"{appName} says: {greeting}";
-    }
-);
+app.MapGet("/config", () =>
+{
+    Console.WriteLine("in config");
+    return $"{appName} says: {greeting}";
+});
 
 app.MapGet("/user", () => "Salut Guest!");
 

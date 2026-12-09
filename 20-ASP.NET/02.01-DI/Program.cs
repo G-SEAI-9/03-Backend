@@ -54,9 +54,8 @@ app.MapGet(
 app.MapGet("/greet/{name}", (string name, IGreetingService greetings) => greetings.Greet(name));
 
 #pragma warning disable RDG004 // Unable to resolve anonymous type
-app.MapGet(
-    "/environment",
-    (IWebHostEnvironment env) => new { env.EnvironmentName, env.ApplicationName }
+app.MapGet("/environment", (IWebHostEnvironment env) =>
+    new { env.EnvironmentName, env.ApplicationName }
 );
 #pragma warning restore RDG004 // Unable to resolve anonymous type
 

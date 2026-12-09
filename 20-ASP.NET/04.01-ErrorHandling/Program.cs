@@ -15,20 +15,17 @@ app.UseExceptionHandler();
 
 app.UseStatusCodePages();
 
-app.MapPost(
-    "/posts",
-    (CreatePostDto dto) =>
+app.MapPost("/posts", (CreatePostDto dto) =>
+{
+    var newPost = new Post
     {
-        var newPost = new Post
-        {
-            Id = Guid.NewGuid(),
-            Title = dto.Title,
-            Content = dto.Content,
-        };
+        Id = Guid.NewGuid(),
+        Title = dto.Title,
+        Content = dto.Content,
+    };
 
-        return TypedResults.Ok(newPost);
-    }
-);
+    return TypedResults.Ok(newPost);
+});
 
 app.MapGet(
     "/users/exist/{id:guid}",
@@ -46,20 +43,14 @@ app.MapGet(
 );
 
 // * Simuliert z.B. "if (emailExists)" im UserService
-app.MapGet(
-    "/custom-exception",
-    () =>
-    {
-        throw new ConflictException("Conflict");
-    }
-);
+app.MapGet("/custom-exception", () =>
+{
+    throw new ConflictException("Conflict");
+});
 
-app.MapGet(
-    "/server-error",
-    () =>
-    {
-        throw new InvalidOperationException("Something went wrong inside the app.");
-    }
-);
+app.MapGet("/server-error", () =>
+{
+    throw new InvalidOperationException("Something went wrong inside the app.");
+});
 
 app.Run();

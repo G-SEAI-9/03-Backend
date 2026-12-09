@@ -7,43 +7,36 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-app.MapPost(
-    "/entries",
-    (CreateEntryDto dto) =>
+app.MapPost("/entries", (CreateEntryDto dto) =>
+{
+    var entry = new JournalEntry
     {
-        var entry = new JournalEntry
-        {
-            Id = Guid.NewGuid(),
-            Title = dto.Title,
-            Content = dto.Content,
-            CreatedAt = DateTimeOffset.UtcNow,
-        };
+        Id = Guid.NewGuid(),
+        Title = dto.Title,
+        Content = dto.Content,
+        CreatedAt = DateTimeOffset.UtcNow,
+    };
 
-        return TypedResults.Created($"/entries/{entry.Id}", entry);
-    }
+    return TypedResults.Created($"/entries/{entry.Id}", entry);
+});
+
+app.MapGet("/entries/{take:int?}", ([Range(1, 50)] int take = 10) =>
+    TypedResults.Ok(new { Take = take })
 );
 
-app.MapGet(
-    "/entries/{take:int?}",
-    ([Range(1, 50)] int take = 10) => TypedResults.Ok(new { Take = take })
-);
-
-app.MapPost(
-    "/posts",
-    (CreatePostDto dto) =>
+app.MapPost("/posts", (CreatePostDto dto) =>
+{
+    var post = new Post
     {
-        var post = new Post
-        {
-            Id = Guid.NewGuid(),
-            UserId = dto.UserId!.Value,
-            Title = dto.Title,
-            Content = dto.Content,
-            CreatedAt = DateTimeOffset.UtcNow,
-        };
+        Id = Guid.NewGuid(),
+        UserId = dto.UserId!.Value,
+        Title = dto.Title,
+        Content = dto.Content,
+        CreatedAt = DateTimeOffset.UtcNow,
+    };
 
-        return TypedResults.Created($"/entries/{post.Id}", post);
-    }
-);
+    return TypedResults.Created($"/entries/{post.Id}", post);
+});
 
 app.MapPost("/posts2", CreatePost);
 
@@ -55,14 +48,11 @@ usersGroup.MapGet("/test", () => TypedResults.Ok("testing"));
 
 var commentsGroup = app.MapGroup("/comments").AddEndpointFilter<TimingFilter>();
 
-commentsGroup.MapGet(
-    "/",
-    async () =>
-    {
-        await Task.Delay(200);
-        return TypedResults.Ok("Hello world");
-    }
-);
+commentsGroup.MapGet("/", async () =>
+{
+    await Task.Delay(200);
+    return TypedResults.Ok("Hello world");
+});
 
 app.Run();
 
