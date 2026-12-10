@@ -10,12 +10,25 @@ public class PostService(ApplicationDbContext db) : IPostService
 {
     private readonly ApplicationDbContext _db = db;
 
-    public async Task<IReadOnlyList<PostResponseDto>> GetAllAsync()
+    public async Task<IReadOnlyList<PostResponseDto>> GetAllAsync(string? search)
     {
-        return await _db
-            .Posts.AsNoTracking()
+        var query = _db.Posts.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(p => p.Title.Contains(search) || p.Content.Contains(search));
+        }
+
+        return await query
             .OrderByDescending(p => p.PublishedAt)
-            .Select(p => new PostResponseDto(p.Id, p.UserId, p.Title, p.Content, p.PublishedAt))
+            .Select(p => new PostResponseDto(
+                p.Id,
+                p.UserId,
+                AuthorName: p.User.Name,
+                p.Title,
+                p.Content,
+                p.PublishedAt
+            ))
             .ToListAsync();
     }
 
@@ -25,7 +38,14 @@ public class PostService(ApplicationDbContext db) : IPostService
             .Posts.AsNoTracking()
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.PublishedAt)
-            .Select(p => new PostResponseDto(p.Id, p.UserId, p.Title, p.Content, p.PublishedAt))
+            .Select(p => new PostResponseDto(
+                p.Id,
+                p.UserId,
+                p.User.Name,
+                p.Title,
+                p.Content,
+                p.PublishedAt
+            ))
             .ToListAsync();
     }
 
@@ -34,7 +54,14 @@ public class PostService(ApplicationDbContext db) : IPostService
         return await _db
             .Posts.AsNoTracking()
             .Where(p => p.Id == id)
-            .Select(p => new PostResponseDto(p.Id, p.UserId, p.Title, p.Content, p.PublishedAt))
+            .Select(p => new PostResponseDto(
+                p.Id,
+                p.UserId,
+                p.User.Name,
+                p.Title,
+                p.Content,
+                p.PublishedAt
+            ))
             .FirstOrDefaultAsync(); // ersten Treffer oder `null` zurückgeben
     }
 
@@ -42,9 +69,9 @@ public class PostService(ApplicationDbContext db) : IPostService
     public async Task<PostResponseDto?> CreateAsync(CreatePostDto dto)
     {
         // Validation has already checked that UserId is present.
-        var userId = dto.UserId!.Value;
+        var user = await _db.Users.FindAsync(dto.UserId!.Value);
 
-        if (!await _db.Users.AnyAsync(u => u.Id == userId)) // sql: SELECT EXISTS
+        if (user is null)
         {
             return null;
         }
@@ -52,7 +79,7 @@ public class PostService(ApplicationDbContext db) : IPostService
         var post = new Post
         {
             Id = Guid.NewGuid(),
-            UserId = userId,
+            User = user,
             Title = dto.Title,
             Content = dto.Content,
             PublishedAt = DateTimeOffset.UtcNow,
@@ -66,7 +93,9 @@ public class PostService(ApplicationDbContext db) : IPostService
 
     public async Task<PostResponseDto?> UpdateAsync(Guid id, UpdatePostDto dto)
     {
-        var post = await _db.Posts.FindAsync(id); // sucht Primary Key
+        var post = await _db
+            .Posts.Include(post => post.User)
+            .FirstOrDefaultAsync(post => post.Id == id);
 
         if (post is null)
         {
@@ -94,6 +123,7 @@ public class PostService(ApplicationDbContext db) : IPostService
         return true;
     }
 
+    // Erwarter, dass post.User geladen ist.
     private static PostResponseDto ToDto(Post post) =>
-        new(post.Id, post.UserId, post.Title, post.Content, post.PublishedAt);
+        new(post.Id, post.UserId, post.User.Name, post.Title, post.Content, post.PublishedAt);
 }
