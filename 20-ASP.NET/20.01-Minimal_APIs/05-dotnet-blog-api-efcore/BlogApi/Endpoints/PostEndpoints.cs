@@ -16,7 +16,7 @@ public static class PostEndpoints
         group
             .MapGet("/", GetAllPosts)
             .WithName("GetAllPosts")
-            .WithSummary("List all posts, newest first, optinally filtered by a search term");
+            .WithSummary("List all posts, newest first, optionally filtered by a search term");
 
         group
             .MapGet("/{id:guid}", GetPostById)

@@ -19,10 +19,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
-// Register each interface with the class that implements it.
-// These services keep their data in memory, so they are singletons: one instance
-// is shared by every request for the lifetime of the app. With a scoped or transient
-// lifetime each request would get a new, empty store.
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPostService, PostService>();
 
