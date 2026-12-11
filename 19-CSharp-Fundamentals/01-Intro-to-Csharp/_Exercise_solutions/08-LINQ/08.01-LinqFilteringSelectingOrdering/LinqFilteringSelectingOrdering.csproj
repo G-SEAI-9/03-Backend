@@ -9,7 +9,7 @@
     <AnalysisLevelGlobalization>latest-none</AnalysisLevelGlobalization>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Meziantou.Analyzer" Version="3.0.342">
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.350">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
