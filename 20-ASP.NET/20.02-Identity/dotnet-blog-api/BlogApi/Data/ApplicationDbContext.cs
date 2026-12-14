@@ -1,17 +1,18 @@
 using BlogApi.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace BlogApi.Data;
 
 // * Ziel:
-// DbSet<User> & DbSet<Post> → Tabellen Users und Posts bereitstellen
+// IdentityDbContext & Posts → Identity-Tabellen (AspNetUsers, …) und Posts bereitstellen
 // DateTimeOffset            → für SQLite als Zahl (long) speichern
-// Constraints & Cascade     → Längen, Unique-E-Mail und 1:n-Beziehung konfigurieren
+// Constraints & Cascade     → Längen und 1:n-Beziehung konfigurieren
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : DbContext(options)
+    : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)
 {
-    public DbSet<User> Users => Set<User>();
     public DbSet<Post> Posts => Set<Post>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -25,15 +26,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
+        base.OnModelCreating(modelBuilder); // Identity-Tabellen konfigurieren: Schlüssel, Indizes, Beziehungen
 
         modelBuilder.Entity<User>(user =>
         {
             user.Property(u => u.Name).HasMaxLength(100).IsRequired();
-            user.Property(u => u.Email).HasMaxLength(256).IsRequired(); // NOT NULL
-
-            // No two users can share an email.
-            user.HasIndex(u => u.Email).IsUnique();
         });
 
         modelBuilder.Entity<Post>(post =>

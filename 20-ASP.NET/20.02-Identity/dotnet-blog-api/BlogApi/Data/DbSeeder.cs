@@ -1,4 +1,5 @@
 using BlogApi.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlogApi.Data;
@@ -8,7 +9,10 @@ namespace BlogApi.Data;
 // schon User vorhanden   → nichts tun (keine Duplikate beim nächsten Start)
 public static class DbSeeder
 {
-    public static async Task SeedAsync(ApplicationDbContext db)
+    // Alle Demo-User bekommen dieses Passwort – nur für Development!
+    private const string DevPassword = "Passw0rd!";
+
+    public static async Task SeedAsync(ApplicationDbContext db, UserManager<User> userManager)
     {
         // Schon User da? Dann wurde schon geseedet.
         if (await db.Users.AnyAsync())
@@ -18,28 +22,25 @@ public static class DbSeeder
 
         var now = DateTimeOffset.UtcNow;
 
-        var ada = new User
-        {
-            Id = Guid.NewGuid(),
-            Name = "Ada Lovelace",
-            Email = "ada@example.com",
-            CreatedAt = now.AddDays(-10),
-        };
-
-        var alan = new User
-        {
-            Id = Guid.NewGuid(),
-            Name = "Alan Turing",
-            Email = "alan@example.com",
-            CreatedAt = now.AddDays(-5),
-        };
+        var ada = await CreateUserAsync(
+            userManager,
+            "Ada Lovelace",
+            "ada@example.com",
+            now.AddDays(-10)
+        );
+        var alan = await CreateUserAsync(
+            userManager,
+            "Alan Turing",
+            "alan@example.com",
+            now.AddDays(-5)
+        );
 
         var posts = new List<Post>
         {
             new()
             {
                 Id = Guid.NewGuid(),
-                User = ada,
+                UserId = ada.Id,
                 Title = "Notes on the Analytical Engine",
                 Content =
                     "The engine weaves algebraic patterns just as the loom weaves flowers and leaves.",
@@ -48,7 +49,7 @@ public static class DbSeeder
             new()
             {
                 Id = Guid.NewGuid(),
-                User = ada,
+                UserId = ada.Id,
                 Title = "Why programs need testing",
                 Content =
                     "A machine does exactly what it is told, so the instructions must be right.",
@@ -57,7 +58,7 @@ public static class DbSeeder
             new()
             {
                 Id = Guid.NewGuid(),
-                User = alan,
+                UserId = alan.Id,
                 Title = "Can machines think?",
                 Content =
                     "A better question is whether a machine can do well in the imitation game.",
@@ -65,8 +66,33 @@ public static class DbSeeder
             },
         };
 
-        db.Users.AddRange(ada, alan);
         db.Posts.AddRange(posts);
         await db.SaveChangesAsync();
+    }
+
+    // Users go through UserManager so their passwords are hashed like any registered user.
+    private static async Task<User> CreateUserAsync(
+        UserManager<User> userManager,
+        string name,
+        string email,
+        DateTimeOffset createdAt
+    )
+    {
+        var user = new User
+        {
+            Name = name,
+            UserName = email,
+            Email = email,
+            CreatedAt = createdAt,
+        };
+
+        var result = await userManager.CreateAsync(user, DevPassword);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Could not seed user {email}: {errors}");
+        }
+
+        return user;
     }
 }
