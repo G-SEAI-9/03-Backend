@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using BlogApi.Dtos.Users;
 using BlogApi.Dtos.Users.Auth;
 using BlogApi.Services;
@@ -5,6 +6,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BlogApi.Endpoints;
 
+// Login → Token und Ablaufzeit oder 401
+// Mein Profil → User aus der Datenbank oder 404
+// Profil ohne gültigen Token → 401 vor dem Handler
 public static class AuthEndpoints
 {
     public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
@@ -15,6 +19,20 @@ public static class AuthEndpoints
             .MapPost("/register", Register) // POST /auth/register
             .WithName("Register")
             .WithSummary("Create a user account with a password");
+
+        group
+            .MapPost("/login", Login)
+            .WithName("Login")
+            .WithSummary("Exchange an email and password for a JWT")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group
+            .MapGet("/me", GetCurrentUser)
+            .RequireAuthorization()
+            .WithName("GetCurrentUser")
+            .WithSummary("Get the user that owns the token")
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return group;
     }
@@ -38,5 +56,24 @@ public static class AuthEndpoints
         }
 
         return TypedResults.Created($"/users/{user.Id}", user);
+    }
+
+    private static async Task<Results<Ok<LoginResponseDto>, UnauthorizedHttpResult>> Login(
+        LoginDto dto,
+        IAuthService authService
+    )
+    {
+        var response = await authService.LoginAsync(dto);
+        return response is null ? TypedResults.Unauthorized() : TypedResults.Ok(response);
+    }
+
+    private static async Task<Results<Ok<UserResponseDto>, NotFound>> GetCurrentUser(
+        ClaimsPrincipal user,
+        IUserService userService
+    )
+    {
+        // var id = ClaimsPrincipalExtensions.GetUserId(user);
+        var currentUser = await userService.GetByIdAsync(user.GetUserId());
+        return currentUser is null ? TypedResults.NotFound() : TypedResults.Ok(currentUser);
     }
 }

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlogApi.Services;
 
-// Keeps posts in memory. The data is lost when the app stops.
 public class PostService(ApplicationDbContext db) : IPostService
 {
     private readonly ApplicationDbContext _db = db;
@@ -66,10 +65,9 @@ public class PostService(ApplicationDbContext db) : IPostService
     }
 
     // Returns null when the author does not exist.
-    public async Task<PostResponseDto?> CreateAsync(CreatePostDto dto)
+    public async Task<PostResponseDto?> CreateAsync(Guid userId, CreatePostDto dto)
     {
-        // Validation has already checked that UserId is present.
-        var user = await _db.Users.FindAsync(dto.UserId!.Value);
+        var user = await _db.Users.FindAsync(userId);
 
         if (user is null)
         {

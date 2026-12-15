@@ -1,10 +1,13 @@
+using System.Text;
 using BlogApi.Data;
 using BlogApi.Endpoints;
 using BlogApi.Errors;
 using BlogApi.Models;
 using BlogApi.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +38,36 @@ builder
 
 // Identity hasht mit PBKDF2 und SHA-512. OWASP empfiehlt dafür 220.000 Durchläufe (Standard: 100.000).
 builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
+
+// Bearer-Token prüfen → Wer stellt die Anfrage?
+// Für geschützte Routen prüfen → Darf der User das?
+builder
+    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        var key = builder.Configuration["Jwt:Key"]
+            ?? throw new InvalidOperationException("Jwt:Key is not configured.");
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPostService, PostService>();
@@ -71,6 +104,9 @@ app.UseExceptionHandler();
 
 // Adds a ProblemDetails body to error responses that have none, such as a plain 404.
 app.UseStatusCodePages();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapUserEndpoints();
 app.MapPostEndpoints();
