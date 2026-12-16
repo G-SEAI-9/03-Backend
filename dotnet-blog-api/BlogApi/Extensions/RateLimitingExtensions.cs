@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace BlogApi.Extensions;
@@ -17,26 +15,18 @@ public static class ReateLimitingExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             // 1–5 → weiter zum Handler, 6 → 429, neues Fenster → wieder fünf frei
-            options.AddFixedWindowLimiter("fixed", limiter =>
-            {
-                limiter.PermitLimit = 5;
-                limiter.Window = TimeSpan.FromSeconds(20);
-                limiter.QueueLimit = 0;
-            });
+            options.AddPolicy("fixed", _ =>
+                RateLimitPartition.Get("posts", _ => new CountdownLimiter())
+            );
 
             // * Ziel: Jeder User darf sein Profil fünfmal in 20 Sekunden abrufen.
             // Ada → 5 von 5 verbraucht, Alan → 0 von 5 verbraucht
             options.AddPolicy("per-user", httpContext =>
-                RateLimitPartition.GetFixedWindowLimiter(
+                RateLimitPartition.Get(
                     partitionKey: httpContext.User.FindFirstValue(JwtRegisteredClaimNames.Sub)
                         ?? httpContext.Connection.RemoteIpAddress?.ToString()
                         ?? "anonymous",
-                    factory: _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 5,
-                        Window = TimeSpan.FromSeconds(20),
-                        QueueLimit = 0,
-                    }
+                    factory: _ => new CountdownLimiter()
                 )
             );
 

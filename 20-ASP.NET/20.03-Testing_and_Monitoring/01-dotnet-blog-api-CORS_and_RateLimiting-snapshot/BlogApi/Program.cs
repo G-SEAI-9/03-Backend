@@ -93,7 +93,7 @@ builder.Services.AddCors(options =>
     );
 });
 
-//// Nur lesen: .WithMethods("GET")
+// // Nur lesen: .WithMethods("GET")
 
 var app = builder.Build();
 
