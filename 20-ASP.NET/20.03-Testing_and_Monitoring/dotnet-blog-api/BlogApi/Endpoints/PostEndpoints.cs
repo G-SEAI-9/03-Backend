@@ -19,6 +19,7 @@ public static class PostEndpoints
 
         group
             .MapGet("/", GetAllPosts)
+            .RequireRateLimiting("fixed")
             .WithName("GetAllPosts")
             .WithSummary("List all posts, newest first, optionally filtered by a search term");
 

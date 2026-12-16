@@ -2,6 +2,7 @@ using System.Text;
 using BlogApi.Data;
 using BlogApi.Endpoints;
 using BlogApi.Errors;
+using BlogApi.Extensions;
 using BlogApi.Models;
 using BlogApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -75,6 +76,24 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Generates an OpenAPI document that describes every endpoint.
 builder.Services.AddOpenApi();
+builder.Services.AddBlogRateLimiting();
+
+// * Ziel: React auf Port 5173 darf Antworten der Blog API lesen.
+// Andere Origin → keine Freigabe für den Browser.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Retry-After")
+    );
+});
+
+//// Nur lesen: .WithMethods("GET")
 
 var app = builder.Build();
 
@@ -105,7 +124,9 @@ app.UseExceptionHandler();
 // Adds a ProblemDetails body to error responses that have none, such as a plain 404.
 app.UseStatusCodePages();
 
+app.UseCors("Frontend");
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapUserEndpoints();

@@ -30,6 +30,7 @@ public static class AuthEndpoints
         group
             .MapGet("/me", GetCurrentUser)
             .RequireAuthorization()
+            .RequireRateLimiting("per-user")
             .WithName("GetCurrentUser")
             .WithSummary("Get the user that owns the token")
             .ProducesProblem(StatusCodes.Status401Unauthorized);
