@@ -37,7 +37,6 @@ builder
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// Identity hasht mit PBKDF2 und SHA-512. OWASP empfiehlt dafür 220.000 Durchläufe (Standard: 100.000).
 builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 220_000);
 
 // Bearer-Token prüfen → Wer stellt die Anfrage?
@@ -92,8 +91,6 @@ builder.Services.AddCors(options =>
             .WithExposedHeaders("Retry-After")
     );
 });
-
-// // Nur lesen: .WithMethods("GET")
 
 var app = builder.Build();
 

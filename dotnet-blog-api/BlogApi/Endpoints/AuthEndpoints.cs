@@ -8,7 +8,7 @@ namespace BlogApi.Endpoints;
 
 // Login → Token und Ablaufzeit oder 401
 // Mein Profil → User aus der Datenbank oder 404
-// Profil ohne gültigen Token → 401 vor dem Handler
+// Ohne gültigen Token → 401, bei ausgeschöpftem Limit schon vorher 429
 public static class AuthEndpoints
 {
     public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
@@ -73,7 +73,6 @@ public static class AuthEndpoints
         IUserService userService
     )
     {
-        // var id = ClaimsPrincipalExtensions.GetUserId(user);
         var currentUser = await userService.GetByIdAsync(user.GetUserId());
         return currentUser is null ? TypedResults.NotFound() : TypedResults.Ok(currentUser);
     }

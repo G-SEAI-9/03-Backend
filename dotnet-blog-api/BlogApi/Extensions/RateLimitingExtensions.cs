@@ -5,8 +5,6 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace BlogApi.Extensions;
 
-// * Ziel: Alle teilen sich fünf Aufrufe in 20 Sekunden.
-// Ab dem sechsten Aufruf im selben Fenster → 429, keine Warteschlange.
 public static class ReateLimitingExtensions
 {
     public static IServiceCollection AddBlogRateLimiting(this IServiceCollection services)
@@ -14,13 +12,10 @@ public static class ReateLimitingExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            // 1–5 → weiter zum Handler, 6 → 429, neues Fenster → wieder fünf frei
             options.AddPolicy("fixed", _ =>
                 RateLimitPartition.Get("posts", _ => new CountdownLimiter())
             );
 
-            // * Ziel: Jeder User darf sein Profil fünfmal in 20 Sekunden abrufen.
-            // Ada → 5 von 5 verbraucht, Alan → 0 von 5 verbraucht
             options.AddPolicy("per-user", httpContext =>
                 RateLimitPartition.Get(
                     partitionKey: httpContext.User.FindFirstValue(JwtRegisteredClaimNames.Sub)
@@ -30,8 +25,6 @@ public static class ReateLimitingExtensions
                 )
             );
 
-            // * Ziel: Bei 429 die empfohlene Wartezeit mitschicken.
-            // Wartezeit vorhanden → Retry-After in ganzen Sekunden
             options.OnRejected = (context, cancellationToken) =>
             {
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))

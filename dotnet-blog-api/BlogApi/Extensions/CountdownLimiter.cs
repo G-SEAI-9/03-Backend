@@ -3,8 +3,6 @@ using System.Threading.RateLimiting;
 
 namespace BlogApi.Extensions;
 
-// * Ziel: Fünf Aufrufe pro festem Fenster, keine Warteschlange.
-// Bei Ablehnung → Restzeit bis genau zu diesem Fensterende.
 internal sealed class CountdownLimiter : RateLimiter
 {
     private const int Limit = 5;

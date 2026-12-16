@@ -11,8 +11,5 @@ public class Post
     public Guid UserId { get; set; }
 
     // Navigation Property zum Autor
-    // Sie ist er null & wird dann von EF Core befüllt
-    // sobald eine Query den Autor mitlädt. `null!` verhindert nur die Compiler-Warnung
-    // ,bspw. über `post.User.Name`
     public User User { get; set; } = null!;
 }

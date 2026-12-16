@@ -121,7 +121,7 @@ public class PostService(ApplicationDbContext db) : IPostService
         return true;
     }
 
-    // Erwarter, dass post.User geladen ist.
+    // Erwartet, dass post.User geladen ist.
     private static PostResponseDto ToDto(Post post) =>
         new(post.Id, post.UserId, post.User.Name, post.Title, post.Content, post.PublishedAt);
 }
