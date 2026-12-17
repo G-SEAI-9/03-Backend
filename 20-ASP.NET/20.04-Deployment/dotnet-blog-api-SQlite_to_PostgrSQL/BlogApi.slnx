@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="BlogApi.Tests/BlogApi.Tests.csproj" />
-  <Project Path="BlogApi/BlogApi.csproj" />
-</Solution>
