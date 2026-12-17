@@ -8,7 +8,7 @@ namespace BlogApi.Data;
 
 // * Ziel:
 // IdentityDbContext & Posts → Identity-Tabellen (AspNetUsers, …) und Posts bereitstellen
-// DateTimeOffset            → für SQLite als Zahl (long) speichern
+// DateTimeOffset            → als Zahl (long) speichern
 // Constraints & Cascade     → Längen und 1:n-Beziehung konfigurieren
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)
@@ -17,11 +17,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // SQLite has no DateTimeOffset type, and EF Core cannot sort or compare
-        // DateTimeOffset columns stored as text. Storing them as numbers fixes that.
+        // Der SQLite-Provider kann DateTimeOffset als Text hier nicht sortieren.
+        // Für unsere UTC-Werte verwenden wir deshalb Zahlen.
         configurationBuilder
             .Properties<DateTimeOffset>()
-            .HaveConversion<DateTimeOffsetToBinaryConverter>(); // In SQLite als INTEGER
+            .HaveConversion<DateTimeOffsetToBinaryConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

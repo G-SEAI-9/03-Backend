@@ -115,8 +115,8 @@ if (app.Environment.IsDevelopment())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
-    // Apply any pending migrations, then add sample data if the database is empty.
-    // This only runs in Development. In production, migrations are applied as a separate step.
+    // Offene Migrationen anwenden, dann Demo-Daten ergänzen, falls es noch keine User gibt.
+    // Nur in Development. In Production brauchen wir dafür einen separaten Migrationsschritt.
     await db.Database.MigrateAsync(); // `dotnet ef database update`
     await DbSeeder.SeedAsync(db, userManager);
 }
@@ -162,6 +162,3 @@ app.MapPostEndpoints();
 app.MapAuthEndpoints();
 
 app.Run();
-
-// set .NET 10 nicht mehr nötig
-// public partial class Program { }

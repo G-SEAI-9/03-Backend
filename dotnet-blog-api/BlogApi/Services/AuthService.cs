@@ -64,7 +64,7 @@ public class AuthService(UserManager<User> userManager, IConfiguration configura
 
         var descriptor = new SecurityTokenDescriptor
         {
-            // Hannahs Id als Guid → "sub" als Text → dieselbe Guid im Endpoint
+            // User-Id als Guid → "sub" als Text → dieselbe Guid im Endpoint
             Subject = new ClaimsIdentity([
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),

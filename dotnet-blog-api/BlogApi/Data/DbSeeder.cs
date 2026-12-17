@@ -14,7 +14,7 @@ public static class DbSeeder
 
     public static async Task SeedAsync(ApplicationDbContext db, UserManager<User> userManager)
     {
-        // Schon User da? Dann wurde schon geseedet.
+        // Sobald ein User existiert, überspringen wir die Demo-Daten.
         if (await db.Users.AnyAsync())
         {
             return;

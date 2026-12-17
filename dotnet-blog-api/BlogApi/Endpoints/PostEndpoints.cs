@@ -108,7 +108,7 @@ public static class PostEndpoints
         {
             return TypedResults.NotFound();
         }
-        // Hannahs Post + Johns Token → verschiedene User-Ids → 403
+        // Fremder Post + eigener Token → verschiedene User-Ids → 403
         if (post.UserId != user.GetUserId())
         {
             return TypedResults.Forbid();
