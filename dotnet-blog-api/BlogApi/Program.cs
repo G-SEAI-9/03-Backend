@@ -6,8 +6,10 @@ using BlogApi.Extensions;
 using BlogApi.Models;
 using BlogApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
@@ -92,6 +94,10 @@ builder.Services.AddCors(options =>
     );
 });
 
+builder
+    .Services.AddHealthChecks()
+    .AddCheck("Blog API", () => HealthCheckResult.Healthy("Api is running"));
+
 var app = builder.Build();
 
 // Only expose the API documentation while developing.
@@ -126,8 +132,36 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
+// * Ziel: Gesamtstatus und alle Checks als JSON zurückgeben.
+// Pro Check → Name, Status, Beschreibung und Dauer.
+app.MapHealthChecks(
+    "/health",
+    new HealthCheckOptions
+    {
+        ResponseWriter = async (context, report) =>
+        {
+            await context.Response.WriteAsJsonAsync(
+                new
+                {
+                    status = report.Status.ToString(),
+                    checks = report.Entries.Select(entry => new
+                    {
+                        name = entry.Key,
+                        status = entry.Value.Status.ToString(),
+                        description = entry.Value.Description,
+                        duration = entry.Value.Duration,
+                    }),
+                }
+            );
+        },
+    }
+);
+
 app.MapUserEndpoints();
 app.MapPostEndpoints();
 app.MapAuthEndpoints();
 
 app.Run();
+
+// set .NET 10 nicht mehr nötig
+// public partial class Program { }

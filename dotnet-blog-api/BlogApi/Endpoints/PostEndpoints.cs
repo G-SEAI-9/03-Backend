@@ -61,9 +61,13 @@ public static class PostEndpoints
     // search kommt aus dem Query String, z.B. "/posts?search=first"
     private static async Task<Ok<IReadOnlyList<PostResponseDto>>> GetAllPosts(
         string? search,
-        IPostService postService
+        IPostService postService,
+        ILoggerFactory loggerFactory
     )
     {
+        var logger = loggerFactory.CreateLogger("PostEndpoints");
+        logger.LogInformation("GET /posts was requested");
+
         return TypedResults.Ok(await postService.GetAllAsync(search));
     }
 
