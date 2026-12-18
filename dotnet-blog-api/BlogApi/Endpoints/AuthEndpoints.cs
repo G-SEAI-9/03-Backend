@@ -23,6 +23,7 @@ public static class AuthEndpoints
         group
             .MapPost("/login", Login)
             .WithName("Login")
+            .RequireRateLimiting("fixed")
             .WithSummary("Exchange an email and password for a JWT")
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
